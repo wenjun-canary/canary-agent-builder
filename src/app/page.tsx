@@ -22,10 +22,15 @@ import {
   mdiMessageTextOutline,
   mdiWhatsapp,
   mdiEarth,
+  mdiSitemapOutline,
+  mdiLightningBoltOutline,
+  mdiChevronRight,
+  mdiPlayOutline,
 } from "@mdi/js";
 import AgentListPage from "../components/AgentListPage";
 import AgentBuilder from "../components/AgentBuilder";
-import { SAMPLE_AGENTS, Agent } from "../components/AgentData";
+import WorkflowBuilder from "../components/WorkflowBuilder";
+import { SAMPLE_AGENTS, Agent, WORKFLOW_TEMPLATES } from "../components/AgentData";
 import { CAPABILITY_CATEGORIES, CapabilityItem } from "../components/CapabilityPalette";
 
 const aiAgentsTab = createSidebarTab(
@@ -40,7 +45,7 @@ const settingsSections = addProduct(
   { sectionId: "general-settings-section", insertAfter: "devices" }
 );
 
-type View = "list" | "builder" | "detail";
+type View = "list" | "builder" | "detail" | "workflows";
 
 export default function SettingsPage() {
   const [selectedItem, setSelectedItem] = useState("ai-agents");
@@ -81,9 +86,13 @@ export default function SettingsPage() {
         return (
           <AgentBuilder onClose={handleCloseBuilder} onComplete={handleComplete} />
         );
+      case "workflows":
+        return (
+          <WorkflowBuilder onClose={() => setView("detail")} />
+        );
       case "detail":
         return selectedAgent ? (
-          <AgentDetail agent={selectedAgent} onBack={() => setView("list")} />
+          <AgentDetail agent={selectedAgent} onBack={() => setView("list")} onViewWorkflows={() => setView("workflows")} />
         ) : null;
       default:
         return (
@@ -166,15 +175,18 @@ const AGENT_PERSONALITY: Record<string, { tone: string; prompt: string; language
 function AgentDetail({
   agent,
   onBack,
+  onViewWorkflows,
 }: {
   agent: Agent;
   onBack: () => void;
+  onViewWorkflows: () => void;
 }) {
   const capIds = AGENT_CAPABILITIES[agent.id] || [];
   const caps = capIds
     .map((id) => allCapabilities.find((c) => c.id === id))
     .filter(Boolean) as CapabilityItem[];
   const personality = AGENT_PERSONALITY[agent.id];
+  const agentWorkflows = WORKFLOW_TEMPLATES.slice(0, agent.id === "1" ? 2 : agent.id === "2" ? 3 : 1);
 
   return (
     <div style={{ display: "flex", flexDirection: "column", height: "calc(100vh - 64px)", margin: "-24px", overflow: "hidden" }}>
@@ -535,6 +547,89 @@ function AgentDetail({
             </div>
           </div>
         ))}
+      </div>
+
+      {/* Workflows */}
+      <div
+        style={{
+          backgroundColor: colors.colorWhite,
+          borderRadius: 8,
+          border: `1px solid ${colors.colorBlack7}`,
+          marginBottom: 24,
+          overflow: "hidden",
+        }}
+      >
+        <div
+          style={{
+            padding: "14px 20px",
+            borderBottom: `1px solid ${colors.colorBlack7}`,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+          }}
+        >
+          <div className="flex items-center gap-2">
+            <Icon path={mdiSitemapOutline} size={0.7} color={colors.colorPurple1} />
+            <h3 style={{ fontSize: "14px", fontWeight: 600, color: colors.colorBlack1, margin: 0 }}>
+              Workflows
+            </h3>
+            <span style={{ fontSize: "12px", color: colors.colorBlack4 }}>
+              {agentWorkflows.length} active
+            </span>
+          </div>
+          <div
+            onClick={onViewWorkflows}
+            style={{ display: "flex", alignItems: "center", gap: 4, cursor: "pointer" }}
+          >
+            <span style={{ fontSize: "12px", color: colors.colorBlueDark1, fontWeight: 500 }}>
+              View all
+            </span>
+            <Icon path={mdiChevronRight} size={0.6} color={colors.colorBlueDark1} />
+          </div>
+        </div>
+
+        {/* Workflow summary cards */}
+        <div style={{ padding: "12px 20px" }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: 10 }}>
+            {agentWorkflows.slice(0, 2).map((wf) => (
+              <div
+                key={wf.id}
+                style={{
+                  padding: "14px 16px",
+                  borderRadius: 8,
+                  border: `1px solid ${colors.colorBlack6}`,
+                  cursor: "pointer",
+                  transition: "border-color 0.15s",
+                }}
+                onMouseEnter={(e) => { e.currentTarget.style.borderColor = colors.colorBlueDark1; }}
+                onMouseLeave={(e) => { e.currentTarget.style.borderColor = colors.colorBlack6; }}
+              >
+                <div className="flex items-center gap-2" style={{ marginBottom: 8 }}>
+                  <div
+                    style={{
+                      padding: "2px 8px",
+                      borderRadius: 12,
+                      backgroundColor: "#F3E8F9",
+                      display: "flex",
+                      alignItems: "center",
+                      gap: 4,
+                    }}
+                  >
+                    <Icon path={mdiLightningBoltOutline} size={0.4} color="#9B59B6" />
+                    <span style={{ fontSize: "10px", fontWeight: 600, color: "#9B59B6" }}>Trigger</span>
+                  </div>
+                  <span style={{ fontSize: "11px", color: colors.colorBlack4 }}>{wf.steps.length} steps</span>
+                </div>
+                <div style={{ fontSize: "13px", fontWeight: 600, color: colors.colorBlack1, marginBottom: 4 }}>
+                  {wf.name}
+                </div>
+                <div style={{ fontSize: "12px", color: colors.colorBlack4, lineHeight: "18px" }}>
+                  {wf.trigger}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
       </div>
 
       {/* Capabilities */}
