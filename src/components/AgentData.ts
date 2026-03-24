@@ -2,6 +2,7 @@ import {
   mdiPhoneOutline,
   mdiMessageTextOutline,
   mdiCalendarOutline,
+  mdiChatOutline,
   mdiDeskLampOn,
   mdiAccountTieOutline,
   mdiRoomServiceOutline,
@@ -454,6 +455,20 @@ export const SAMPLE_AGENTS: Agent[] = [
     interactions24h: 0,
     resolutionRate: 91,
     createdAt: "2026-03-20",
+  },
+  {
+    id: "4",
+    name: "Ava",
+    role: "Webchat Agent",
+    roleIcon: mdiChatOutline,
+    description: "Communicate with guests on web chat interfaces across hotel domains. Provide hotel information, handle bookings, and answer questions in real time.",
+    status: "active",
+    channels: ["webchat"],
+    autonomy: "Full Autonomy",
+    activeEngagement: "Chatting with 5 guests across 3 hotel domains.",
+    interactions24h: 203,
+    resolutionRate: 96,
+    createdAt: "2026-03-22",
   },
 ];
 

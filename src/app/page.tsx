@@ -142,6 +142,7 @@ const AGENT_CAPABILITIES: Record<string, string[]> = {
   "1": ["hotel-info", "google-maps", "handoff", "make-reservation", "lookup-reservation", "inbound-calls", "call-transfer", "service-requests"],
   "2": ["hotel-info", "google-maps", "handoff", "send-confirmation", "follow-up", "service-requests", "offer-upgrades", "feedback"],
   "3": ["hotel-info", "handoff", "make-reservation", "lookup-reservation", "modify-reservation", "send-confirmation", "payment-link", "offer-upgrades"],
+  "4": ["hotel-info", "google-maps", "handoff", "make-reservation", "lookup-reservation", "send-confirmation", "service-requests", "offer-upgrades", "feedback", "follow-up"],
 };
 
 const allCapabilities = CAPABILITY_CATEGORIES.flatMap((cat) => cat.items);
@@ -169,6 +170,11 @@ const AGENT_PERSONALITY: Record<string, { tone: string; prompt: string; language
     tone: "Formal — Professional, luxury tone",
     prompt: "Maintain a professional and courteous tone in all reservation communications. Address guests by title and last name. Confirm all details before finalizing.",
     languages: ["English"],
+  },
+  "4": {
+    tone: "Natural — Friendly, brand-neutral tone",
+    prompt: "Be helpful and conversational. Answer questions quickly and offer to help with bookings. Use the guest's name when available. Keep responses concise for chat format.",
+    languages: ["English", "Spanish", "French", "Mandarin", "Japanese"],
   },
 };
 
